@@ -19,19 +19,22 @@ CREATE INDEX IF NOT EXISTS idx_activity_log_created_at ON activity_log(created_a
 CREATE INDEX IF NOT EXISTS idx_activity_log_room_created ON activity_log(room_id, created_at DESC);
 
 -- Enable Realtime untuk activity_log
--- (Tanpa IF NOT EXISTS karena ALTER PUBLICATION tidak support itu)
 ALTER PUBLICATION supabase_realtime ADD TABLE activity_log;
 
 -- Enable RLS
 ALTER TABLE activity_log ENABLE ROW LEVEL SECURITY;
 
+-- Drop existing policies first (if they exist) to avoid conflicts
+DROP POLICY IF EXISTS "Allow public read access on activity_log" ON activity_log;
+DROP POLICY IF EXISTS "Allow authenticated insert on activity_log" ON activity_log;
+
 -- Policy untuk allow public read
-CREATE POLICY IF NOT EXISTS "Allow public read access on activity_log"
+CREATE POLICY "Allow public read access on activity_log"
 ON activity_log FOR SELECT
 USING (true);
 
 -- Policy untuk allow authenticated insert
-CREATE POLICY IF NOT EXISTS "Allow authenticated insert on activity_log"
+CREATE POLICY "Allow authenticated insert on activity_log"
 ON activity_log FOR INSERT
 WITH CHECK (true);
 
