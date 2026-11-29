@@ -11,22 +11,74 @@ const supabase = createClient(
 export async function GET(request: NextRequest) {
   try {
     const roomId = request.nextUrl.searchParams.get('room_id') || 'toilet_a';
-    const limit = parseInt(request.nextUrl.searchParams.get('limit') || '50');
+    const limit = parseInt(request.nextUrl.searchParams.get('limit') || '10');
 
-    // Fetch latest activity logs
-    const { data, error } = await supabase
+    console.log(`[Activity Log API] Fetching for room: ${roomId}, limit: ${limit}`);
+
+    // Try fetching from activity_log table first
+    let { data, error } = await supabase
       .from('activity_log')
       .select('id, event_type, description, metadata, created_at')
       .eq('room_id', roomId)
       .order('created_at', { ascending: false })
       .limit(limit);
 
+    // If activity_log table doesn't exist, fallback to sensor_readings
+    if (error && error.code === 'PGRST116') {
+      console.warn('[Activity Log API] Table activity_log not found, using fallback');
+      
+      const { data: sensorData, error: sensorError } = await supabase
+        .from('sensor_readings')
+        .select('id, occupied, visitor_count, temperature, humidity, ammonia_ppm, created_at')
+        .eq('room_id', roomId)
+        .order('created_at', { ascending: false })
+        .limit(limit);
+
+      if (sensorError) {
+        console.error('[Activity Log API] Fallback error:', sensorError);
+        return NextResponse.json({
+          success: true,
+          room_id: roomId,
+          count: 0,
+          data: [],
+          message: 'No data available'
+        });
+      }
+
+      // Transform sensor_readings into activity-like format
+      const transformedData = (sensorData || []).map((item: any) => ({
+        id: item.id,
+        event_type: 'sensor_update',
+        description: `Sensor: occupied=${item.occupied}, visitors=${item.visitor_count}, temp=${item.temperature}°C, PPM=${item.ammonia_ppm}`,
+        metadata: {
+          occupied: item.occupied,
+          visitor_count: item.visitor_count,
+          temperature: item.temperature,
+          humidity: item.humidity,
+          ammonia_ppm: item.ammonia_ppm,
+        },
+        created_at: item.created_at,
+      }));
+
+      console.log(`[Activity Log API] Fallback returned ${transformedData.length} sensor records`);
+      return NextResponse.json({
+        success: true,
+        room_id: roomId,
+        count: transformedData.length,
+        data: transformedData,
+        source: 'sensor_readings_fallback'
+      });
+    }
+
     if (error) {
       console.error('[Activity Log API] Supabase error:', error);
-      return NextResponse.json(
-        { error: error.message },
-        { status: 500 }
-      );
+      return NextResponse.json({
+        success: true,
+        room_id: roomId,
+        count: 0,
+        data: [],
+        error: error.message
+      });
     }
 
     console.log(`[Activity Log API] Fetched ${data?.length || 0} events for ${roomId}`);
@@ -36,14 +88,16 @@ export async function GET(request: NextRequest) {
       room_id: roomId,
       count: data?.length || 0,
       data: data || [],
+      source: 'activity_log'
     });
 
   } catch (err) {
     console.error('[Activity Log API] Error:', err);
-    return NextResponse.json(
-      { error: 'Internal server error' },
-      { status: 500 }
-    );
+    return NextResponse.json({
+      success: false,
+      error: 'Internal server error',
+      details: String(err)
+    });
   }
 }
 

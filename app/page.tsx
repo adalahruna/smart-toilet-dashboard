@@ -102,15 +102,19 @@ export default function Dashboard() {
   useEffect(() => {
     const fetchActivityLog = async () => {
       try {
-        const { data, error } = await fetch('/api/activity-log?room_id=toilet_a')
-          .then(res => res.json());
+        const response = await fetch('/api/activity-log?room_id=toilet_a');
+        const result = await response.json();
         
-        if (!error && data) {
-          setActivityLog(data);
-          console.log('📋 [Activity Log] Loaded', data.length, 'events');
+        console.log('📋 [Activity Log API Response]:', result);
+        
+        if (result.success && result.data) {
+          setActivityLog(result.data);
+          console.log('📋 [Activity Log] Loaded', result.data.length, 'events');
+        } else if (result.error) {
+          console.error('📋 [Activity Log] API Error:', result.error);
         }
       } catch (err) {
-        console.error('Activity log fetch error:', err);
+        console.error('📋 [Activity Log] Fetch error:', err);
       }
     };
 
