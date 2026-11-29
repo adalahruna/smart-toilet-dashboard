@@ -13,24 +13,25 @@ CREATE TABLE IF NOT EXISTS activity_log (
   created_at TIMESTAMPTZ NOT NULL DEFAULT NOW()
 );
 
--- Index untuk query yang cepat
-CREATE INDEX idx_activity_log_room_id ON activity_log(room_id);
-CREATE INDEX idx_activity_log_created_at ON activity_log(created_at DESC);
-CREATE INDEX idx_activity_log_room_created ON activity_log(room_id, created_at DESC);
+-- Index untuk query yang cepat (dengan IF NOT EXISTS untuk menghindari duplicate)
+CREATE INDEX IF NOT EXISTS idx_activity_log_room_id ON activity_log(room_id);
+CREATE INDEX IF NOT EXISTS idx_activity_log_created_at ON activity_log(created_at DESC);
+CREATE INDEX IF NOT EXISTS idx_activity_log_room_created ON activity_log(room_id, created_at DESC);
 
 -- Enable Realtime untuk activity_log
+-- (Tanpa IF NOT EXISTS karena ALTER PUBLICATION tidak support itu)
 ALTER PUBLICATION supabase_realtime ADD TABLE activity_log;
 
 -- Enable RLS
 ALTER TABLE activity_log ENABLE ROW LEVEL SECURITY;
 
 -- Policy untuk allow public read
-CREATE POLICY "Allow public read access on activity_log"
+CREATE POLICY IF NOT EXISTS "Allow public read access on activity_log"
 ON activity_log FOR SELECT
 USING (true);
 
 -- Policy untuk allow authenticated insert
-CREATE POLICY "Allow authenticated insert on activity_log"
+CREATE POLICY IF NOT EXISTS "Allow authenticated insert on activity_log"
 ON activity_log FOR INSERT
 WITH CHECK (true);
 
