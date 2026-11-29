@@ -115,16 +115,16 @@ export async function POST(request: NextRequest) {
     }
 
     // ✅ Deduplication: Check if same event was logged within last 3 seconds
-    const { data: recentEvent, error: checkError } = await supabase
+    const { data: recentEvents, error: checkError } = await supabase
       .from('activity_log')
       .select('id, created_at')
       .eq('room_id', room_id)
       .eq('event_type', event_type)
       .order('created_at', { ascending: false })
-      .limit(1)
-      .single();
+      .limit(1);
 
-    if (!checkError && recentEvent) {
+    if (!checkError && recentEvents && recentEvents.length > 0) {
+      const recentEvent = recentEvents[0];
       const lastEventTime = new Date(recentEvent.created_at).getTime();
       const now = Date.now();
       const timeDiff = (now - lastEventTime) / 1000; // seconds
