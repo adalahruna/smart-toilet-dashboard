@@ -98,6 +98,29 @@ export default function Dashboard() {
     }
   }, [cleanlinessScore, isSanitized]);  // ✅ ONLY depend on actual values, not dismissedTime
 
+  // ✅ Fetch Activity Log history from Supabase
+  useEffect(() => {
+    const fetchActivityLog = async () => {
+      try {
+        const { data, error } = await fetch('/api/activity-log?room_id=toilet_a')
+          .then(res => res.json());
+        
+        if (!error && data) {
+          setActivityLog(data);
+          console.log('📋 [Activity Log] Loaded', data.length, 'events');
+        }
+      } catch (err) {
+        console.error('Activity log fetch error:', err);
+      }
+    };
+
+    fetchActivityLog();
+    
+    // Poll every 5 seconds for new activities
+    const pollInterval = setInterval(fetchActivityLog, 5000);
+    return () => clearInterval(pollInterval);
+  }, []);
+
   useEffect(() => {
     const interval = setInterval(() => {
       setSensorData(prev => {
@@ -135,6 +158,15 @@ export default function Dashboard() {
   const [trafficFilter, setTrafficFilter] = useState<'today' | 'week' | 'month'>('today');
   const [weeklyTraffic, setWeeklyTraffic] = useState<number[]>(Array(7).fill(0));
   const [monthlyTraffic, setMonthlyTraffic] = useState<number[]>(Array(30).fill(0));
+  
+  // ✅ Activity Log
+  const [activityLog, setActivityLog] = useState<Array<{
+    id: number;
+    event_type: string;
+    description: string;
+    metadata?: any;
+    created_at: string;
+  }>>([]);
 
   // Update traffic history when visitor count CHANGES (new guest)
   useEffect(() => {
@@ -296,7 +328,7 @@ export default function Dashboard() {
               <span className="material-symbols-outlined text-[20px]">engineering</span>
             </div>
             <div className="flex flex-col">
-              <span style={{ fontFamily: 'Outfit, sans-serif' }} className="text-xs font-semibold text-[#0F1F19]">Budi Santoso</span>
+              <span style={{ fontFamily: 'Outfit, sans-serif' }} className="text-xs font-semibold text-[#0F1F19]">Nolok</span>
               <span className="text-[10px] font-medium text-[#8a9e94]">Teknisi Fasilitas</span>
             </div>
           </div>
@@ -330,7 +362,7 @@ export default function Dashboard() {
               <span>{currentTime}</span>
             </div>
             <div className="w-9 h-9 rounded-2xl bg-gradient-to-tr from-[#132a22] to-[#0a1410] text-white flex items-center justify-center text-xs font-bold shadow-md" style={{ fontFamily: 'Outfit, sans-serif' }}>
-              BS
+              N
             </div>
           </div>
         </header>
@@ -812,77 +844,78 @@ export default function Dashboard() {
                   </div>
                   <div>
                     <h3 style={{ fontFamily: 'Outfit, sans-serif' }} className="text-base font-bold text-[#0F1F19]">Log Aktivitas Real-Time</h3>
-                    <p className="text-xs text-[#8a9e94]">Rekaman sinyal sensor & pembaruan operasional</p>
+                    <p className="text-xs text-[#8a9e94]">Riwayat lengkap semua event dari sensor</p>
                   </div>
                 </div>
-                <button
-                  onClick={() => showToast('Log Lengkap', 'Menampilkan arsip seluruh stream telemetry bilik.')}
-                  className="text-xs font-semibold text-[#006948] hover:text-[#00855d]"
-                >
-                  Lihat Semua
-                </button>
               </div>
 
-              <div className="flex flex-col space-y-2">
-                {isSanitized && (
-                  <div className="flex items-start justify-between p-2.5 rounded-2xl bg-[#ECFDF5]/80 border border-emerald-200/50">
-                    <div className="flex items-start gap-3">
-                      <div className="w-2 h-2 rounded-full bg-[#006948] mt-1.5 ring-4 ring-emerald-200" />
-                      <div>
-                        <span style={{ fontFamily: 'Outfit, sans-serif' }} className="text-xs font-bold text-[#132a22] block">Sanitasi Manual Sukses</span>
-                        <span className="text-[11px] text-emerald-800">Ruangan terverifikasi higienis sekarang</span>
-                      </div>
-                    </div>
-                    <span className="text-[11px] font-mono text-emerald-800 font-bold px-2 py-0.5 rounded-md bg-white">Baru saja</span>
+              <div className="flex flex-col space-y-2 max-h-80 overflow-y-auto">
+                {activityLog.length === 0 ? (
+                  <div className="flex items-center justify-center py-8 text-[#8a9e94]">
+                    <p className="text-xs">Belum ada activity log</p>
                   </div>
-                )}
+                ) : (
+                  activityLog.map((log) => {
+                    const eventIcons: Record<string, { icon: string; color: string; bg: string }> = {
+                      'room_enter': { icon: 'login', color: '#0284c7', bg: 'sky-50' },
+                      'room_exit': { icon: 'logout', color: '#8b5cf6', bg: 'purple-50' },
+                      'alert_triggered': { icon: 'warning', color: '#dc2626', bg: 'red-50' },
+                      'alert_dismissed': { icon: 'task_alt', color: '#059669', bg: 'green-50' },
+                      'sanitize_marked': { icon: 'cleaning_services', color: '#059669', bg: 'green-50' },
+                      'system_online': { icon: 'cloud_done', color: '#0284c7', bg: 'sky-50' },
+                      'system_offline': { icon: 'cloud_off', color: '#dc2626', bg: 'red-50' },
+                    };
 
-                {sensorData.occupied && (
-                  <div className="flex items-start justify-between p-2.5 rounded-2xl hover:bg-[#f2f7f4]/70 group">
-                    <div className="flex items-start gap-3">
-                      <div className="w-2 h-2 rounded-full bg-[#d97706] mt-1.5 ring-4 ring-amber-100" />
-                      <div>
-                        <span style={{ fontFamily: 'Outfit, sans-serif' }} className="text-xs font-bold text-[#0F1F19] block">Status: Ruangan Terisi</span>
-                        <span className="text-[11px] text-[#8a9e94]">Sensor pintu aktif, durasi penggunaan: {formatDuration(sensorData.duration)}</span>
-                      </div>
-                    </div>
-                    <span className="text-[11px] font-mono text-[#8a9e94] px-2 py-0.5 rounded-md bg-black/[0.02]">{currentTime}</span>
-                  </div>
-                )}
+                    const iconData = eventIcons[log.event_type] || { icon: 'info', color: '#8a9e94', bg: 'gray-50' };
+                    const timestamp = new Date(log.created_at).toLocaleTimeString('id-ID', {
+                      hour: '2-digit',
+                      minute: '2-digit',
+                      second: '2-digit',
+                    });
 
-                {sensorData.ammoniaPPM > 20 && (
-                  <div className="flex items-start justify-between p-2.5 rounded-2xl hover:bg-[#f2f7f4]/70 group">
-                    <div className="flex items-start gap-3">
-                      <div className="w-2 h-2 rounded-full bg-[#d97706] mt-1.5 ring-4 ring-amber-100" />
-                      <div>
-                        <span style={{ fontFamily: 'Outfit, sans-serif' }} className="text-xs font-bold text-[#0F1F19] block">Kualitas Udara Berubah</span>
-                        <span className="text-[11px] text-[#8a9e94]">PPM naik ke {sensorData.ammoniaPPM.toFixed(2)} PPM, monitoring berlanjut</span>
+                    return (
+                      <div
+                        key={log.id}
+                        className="flex items-start justify-between p-2.5 rounded-2xl hover:bg-[#f2f7f4]/70 group transition-colors"
+                      >
+                        <div className="flex items-start gap-3 flex-1">
+                          <div
+                            className={`w-2 h-2 rounded-full mt-1.5 ring-4`}
+                            style={{
+                              backgroundColor: iconData.color,
+                            }}
+                          />
+                          <div className="flex-1">
+                            <span
+                              style={{ fontFamily: 'Outfit, sans-serif' }}
+                              className="text-xs font-bold text-[#0F1F19] block"
+                            >
+                              {log.description}
+                            </span>
+                            {log.metadata && (
+                              <span className="text-[11px] text-[#8a9e94]">
+                                {JSON.stringify(log.metadata).substring(0, 50)}
+                              </span>
+                            )}
+                          </div>
+                        </div>
+                        <span className="text-[11px] font-mono text-[#8a9e94] px-2 py-0.5 rounded-md bg-black/[0.02] whitespace-nowrap ml-2">
+                          {timestamp}
+                        </span>
                       </div>
-                    </div>
-                    <span className="text-[11px] font-mono text-[#8a9e94] px-2 py-0.5 rounded-md bg-black/[0.02]">{currentTime}</span>
-                  </div>
+                    );
+                  })
                 )}
-
-                <div className="flex items-start justify-between p-2.5 rounded-2xl hover:bg-[#f2f7f4]/70 group">
-                  <div className="flex items-start gap-3">
-                    <div className="w-2 h-2 rounded-full bg-[#0284c7] mt-1.5 ring-4 ring-sky-100" />
-                    <div>
-                      <span style={{ fontFamily: 'Outfit, sans-serif' }} className="text-xs font-bold text-[#0F1F19] block">Total Pengunjung Hari Ini</span>
-                      <span className="text-[11px] text-[#8a9e94]">Tercatat {sensorData.visitorCount} orang telah menggunakan kamar mandi</span>
-                    </div>
-                  </div>
-                  <span className="text-[11px] font-mono text-[#8a9e94] px-2 py-0.5 rounded-md bg-black/[0.02]">Aktif</span>
-                </div>
               </div>
 
               <div className="pt-4 border-t border-[#132a22]/5 flex items-center justify-between text-xs text-[#8a9e94] mt-4">
                 <span className="flex items-center gap-1.5">
-                  <span className="material-symbols-outlined text-[16px] text-[#006948]">sensors</span>
-                  Event stream aktif via MQTT Node
+                  <span className="material-symbols-outlined text-[16px] text-[#006948]">history</span>
+                  Total {activityLog.length} event tercatat
                 </span>
                 <span className="text-[#006948] font-bold flex items-center gap-1">
                   <span className="w-2 h-2 rounded-full bg-[#006948]" />
-                  Cubicle 01 Siap Digunakan
+                  Polling 5s
                 </span>
               </div>
             </div>
