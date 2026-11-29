@@ -82,6 +82,26 @@ export default function Dashboard() {
     setTimeout(() => setToast({ show: false, title: '', message: '' }), 4000);
   };
 
+  // ✅ Function to log activity to Supabase
+  const logActivity = async (eventType: string, description: string, metadata?: any) => {
+    try {
+      const response = await fetch('/api/activity-log', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({
+          room_id: 'toilet_a',
+          event_type: eventType,
+          description,
+          metadata,
+        }),
+      });
+      const result = await response.json();
+      console.log(`📋 [Activity Log] Logged: ${eventType} -`, result.success ? 'OK' : 'FAIL');
+    } catch (err) {
+      console.error('📋 [Activity Log] Error logging:', err);
+    }
+  };
+
   // ✅ Monitor cleanliness score dan trigger alert jika < 60% (REALTIME) - MUST FIRE EVERY TIME SCORE CHANGES
   useEffect(() => {
     console.log('🔍 [Alert Check] Score:', cleanlinessScore, 'Sanitized:', isSanitized, 'AlertShow:', cleaningAlert.show);
@@ -91,10 +111,14 @@ export default function Dashboard() {
       setCleaningAlert({ show: true, dismissedTime: null });
       console.log('🔴 [ALERT TRIGGERED] Cleanliness score < 60%! Score:', cleanlinessScore);
       showToast('⚠️ ALERT KEBERSIHAN', 'Cleanliness turun ke ' + cleanlinessScore + '%. Kamar mandi perlu dibersihkan!');
+      // ✅ Log to activity
+      logActivity('alert_triggered', `Cleanliness score turun ke ${cleanlinessScore}%`, { score: cleanlinessScore });
     } else if (cleanlinessScore >= 80 && cleaningAlert.show) {
       // Score recovered - DISMISS ALERT
       setCleaningAlert({ show: false, dismissedTime: Date.now() });
       console.log('✅ [ALERT DISMISSED] Cleanliness score improved to >= 80%');
+      // ✅ Log to activity
+      logActivity('alert_dismissed', `Cleanliness score kembali ke ${cleanlinessScore}%`, { score: cleanlinessScore });
     }
   }, [cleanlinessScore, isSanitized]);  // ✅ ONLY depend on actual values, not dismissedTime
 
@@ -153,6 +177,8 @@ export default function Dashboard() {
       setIsSanitized(true);
       setCleanlinessScore(99);
       showToast('Sanitasi Tercatat', 'Indeks kebersihan ditingkatkan ke 99%. Sensor siklus direset.');
+      // ✅ Log to activity
+      logActivity('sanitize_marked', 'Sanitasi kamar mandi tercatat', { score: 99 });
     }, 700);
   };
 
@@ -896,11 +922,6 @@ export default function Dashboard() {
                             >
                               {log.description}
                             </span>
-                            {log.metadata && (
-                              <span className="text-[11px] text-[#8a9e94]">
-                                {JSON.stringify(log.metadata).substring(0, 50)}
-                              </span>
-                            )}
                           </div>
                         </div>
                         <span className="text-[11px] font-mono text-[#8a9e94] px-2 py-0.5 rounded-md bg-black/[0.02] whitespace-nowrap ml-2">
