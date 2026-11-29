@@ -114,6 +114,32 @@ export async function POST(request: NextRequest) {
       );
     }
 
+    // ✅ Deduplication: Check if same event was logged within last 3 seconds
+    const { data: recentEvent, error: checkError } = await supabase
+      .from('activity_log')
+      .select('id, created_at')
+      .eq('room_id', room_id)
+      .eq('event_type', event_type)
+      .order('created_at', { ascending: false })
+      .limit(1)
+      .single();
+
+    if (!checkError && recentEvent) {
+      const lastEventTime = new Date(recentEvent.created_at).getTime();
+      const now = Date.now();
+      const timeDiff = (now - lastEventTime) / 1000; // seconds
+
+      if (timeDiff < 3) {
+        console.log(`[Activity Log API POST] SKIPPED: Duplicate ${event_type} within 3s (diff: ${timeDiff.toFixed(1)}s)`);
+        return NextResponse.json({
+          success: true,
+          skipped: true,
+          reason: `Duplicate event within 3 seconds (${timeDiff.toFixed(1)}s ago)`,
+          data: recentEvent,
+        });
+      }
+    }
+
     // Insert activity log
     const { data, error } = await supabase
       .from('activity_log')
@@ -140,6 +166,7 @@ export async function POST(request: NextRequest) {
 
     return NextResponse.json({
       success: true,
+      skipped: false,
       data,
     });
 
