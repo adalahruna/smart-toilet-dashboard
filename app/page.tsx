@@ -21,7 +21,9 @@ export default function Dashboard() {
     new Date().toLocaleTimeString('id-ID', { hour: '2-digit', minute: '2-digit' }) + ' WIB'
   );
   const [toast, setToast] = useState({ show: false, title: '', message: '' });
-  const [cleaningAlert, setCleaningAlert] = useState({ show: false, dismissedTime: null as number | null });  // ✅ NEW
+  const [cleaningAlert, setCleaningAlert] = useState({ show: false, dismissedTime: null as number | null });
+  const [previousScore, setPreviousScore] = useState(-1);  // ✅ Track previous score to prevent false alerts on mount
+  const [previousOccupied, setPreviousOccupied] = useState<boolean | null>(null);  // ✅ Track occupancy changes
 
   // ✅ Auto-sync jam setiap detik
   useEffect(() => {
@@ -48,6 +50,19 @@ export default function Dashboard() {
           duration: (prev.occupied && !realtimeData.occupied) ? 0 : prev.duration,
         };
         console.log('New sensor data:', newSensorData);
+        
+        // ✅ Log occupancy changes (not on mount)
+        if (previousOccupied !== null) {
+          if (!prev.occupied && realtimeData.occupied) {
+            console.log('📍 [Room Entry] Someone entered');
+            logActivity('room_enter', 'Pengunjung masuk ke toilet', { visitor_count: realtimeData.visitor_count });
+          } else if (prev.occupied && !realtimeData.occupied) {
+            console.log('📍 [Room Exit] Someone left');
+            logActivity('room_exit', 'Pengunjung keluar dari toilet', { visitor_count: realtimeData.visitor_count });
+          }
+        }
+        setPreviousOccupied(realtimeData.occupied);
+        
         return newSensorData;
       });
       
@@ -104,23 +119,32 @@ export default function Dashboard() {
 
   // ✅ Monitor cleanliness score dan trigger alert jika < 60% (REALTIME) - MUST FIRE EVERY TIME SCORE CHANGES
   useEffect(() => {
-    console.log('🔍 [Alert Check] Score:', cleanlinessScore, 'Sanitized:', isSanitized, 'AlertShow:', cleaningAlert.show);
-    
-    if (cleanlinessScore < 60 && !isSanitized && !cleaningAlert.show) {
-      // Score dropped below threshold - SHOW ALERT
-      setCleaningAlert({ show: true, dismissedTime: null });
-      console.log('🔴 [ALERT TRIGGERED] Cleanliness score < 60%! Score:', cleanlinessScore);
-      showToast('⚠️ ALERT KEBERSIHAN', 'Cleanliness turun ke ' + cleanlinessScore + '%. Kamar mandi perlu dibersihkan!');
-      // ✅ Log to activity
-      logActivity('alert_triggered', `Cleanliness score turun ke ${cleanlinessScore}%`, { score: cleanlinessScore });
-    } else if (cleanlinessScore >= 80 && cleaningAlert.show) {
-      // Score recovered - DISMISS ALERT
-      setCleaningAlert({ show: false, dismissedTime: Date.now() });
-      console.log('✅ [ALERT DISMISSED] Cleanliness score improved to >= 80%');
-      // ✅ Log to activity
-      logActivity('alert_dismissed', `Cleanliness score kembali ke ${cleanlinessScore}%`, { score: cleanlinessScore });
+    // Skip if first time (previous score = -1, still initializing)
+    if (previousScore === -1) {
+      setPreviousScore(cleanlinessScore);
+      console.log('🔍 [Alert] Initial score:', cleanlinessScore);
+      return;
     }
-  }, [cleanlinessScore, isSanitized]);  // ✅ ONLY depend on actual values, not dismissedTime
+
+    console.log('🔍 [Alert Check] Previous:', previousScore, '→ Current:', cleanlinessScore, 'Sanitized:', isSanitized);
+    
+    // ✅ Only trigger if ACTUALLY dropped below 60% (not on mount)
+    if (cleanlinessScore < 60 && previousScore >= 60 && !isSanitized && !cleaningAlert.show) {
+      setCleaningAlert({ show: true, dismissedTime: null });
+      console.log('🔴 [ALERT TRIGGERED] Score dropped from', previousScore, 'to', cleanlinessScore);
+      showToast('⚠️ ALERT KEBERSIHAN', 'Cleanliness turun ke ' + cleanlinessScore + '%. Kamar mandi perlu dibersihkan!');
+      logActivity('alert_triggered', `Cleanliness score turun ke ${cleanlinessScore}%`, { score: cleanlinessScore, previous_score: previousScore });
+    } 
+    // ✅ Only dismiss if ACTUALLY recovered to >= 80%
+    else if (cleanlinessScore >= 80 && previousScore < 80 && cleaningAlert.show) {
+      setCleaningAlert({ show: false, dismissedTime: Date.now() });
+      console.log('✅ [ALERT DISMISSED] Score improved from', previousScore, 'to', cleanlinessScore);
+      logActivity('alert_dismissed', `Cleanliness score kembali ke ${cleanlinessScore}%`, { score: cleanlinessScore, previous_score: previousScore });
+    }
+    
+    // ✅ Always update previous score for next check
+    setPreviousScore(cleanlinessScore);
+  }, [cleanlinessScore, isSanitized]);  // ✅ ONLY depend on actual values
 
   // ✅ Fetch Activity Log history from Supabase
   useEffect(() => {
