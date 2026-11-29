@@ -17,16 +17,19 @@ export default function Dashboard() {
 
   const [cleanlinessScore, setCleanlinessScore] = useState(0);
   const [isSanitized, setIsSanitized] = useState(false);
-  const [currentTime, setCurrentTime] = useState(() => 
-    new Date().toLocaleTimeString('id-ID', { hour: '2-digit', minute: '2-digit' }) + ' WIB'
-  );
+  const [currentTime, setCurrentTime] = useState('--:-- WIB');  // ✅ Default placeholder, hydration-safe
+  const [isClient, setIsClient] = useState(false);  // ✅ Track if client-side
   const [toast, setToast] = useState({ show: false, title: '', message: '' });
   const [cleaningAlert, setCleaningAlert] = useState({ show: false, dismissedTime: null as number | null });
   const [previousScore, setPreviousScore] = useState(-1);  // ✅ Track previous score to prevent false alerts on mount
   const [previousOccupied, setPreviousOccupied] = useState<boolean | null>(null);  // ✅ Track occupancy changes
 
-  // ✅ Auto-sync jam setiap detik
+  // ✅ Auto-sync jam setiap detik (hydration-safe)
   useEffect(() => {
+    setIsClient(true);
+    // Set initial time immediately
+    setCurrentTime(new Date().toLocaleTimeString('id-ID', { hour: '2-digit', minute: '2-digit' }) + ' WIB');
+    
     const clockInterval = setInterval(() => {
       setCurrentTime(new Date().toLocaleTimeString('id-ID', { hour: '2-digit', minute: '2-digit' }) + ' WIB');
     }, 1000);
