@@ -23,6 +23,7 @@ export default function Dashboard() {
   const [cleaningAlert, setCleaningAlert] = useState({ show: false, dismissedTime: null as number | null });
   const [previousScore, setPreviousScore] = useState(-1);  // ✅ Track previous score to prevent false alerts on mount
   const [previousOccupied, setPreviousOccupied] = useState<boolean | null>(null);  // ✅ Track occupancy changes
+  const [loggedOccupancy, setLoggedOccupancy] = useState<boolean | null>(null);  // ✅ Track what we already logged
 
   // ✅ Auto-sync jam setiap detik (hydration-safe)
   useEffect(() => {
@@ -54,14 +55,16 @@ export default function Dashboard() {
         };
         console.log('New sensor data:', newSensorData);
         
-        // ✅ Log occupancy changes (not on mount)
-        if (previousOccupied !== null) {
-          if (!prev.occupied && realtimeData.occupied) {
+        // ✅ Log occupancy changes (not on mount, with deduplication)
+        if (loggedOccupancy !== realtimeData.occupied && previousOccupied !== null) {
+          if (!loggedOccupancy && realtimeData.occupied) {
             console.log('📍 [Room Entry] Someone entered');
             logActivity('room_enter', 'Pengunjung masuk ke toilet', { visitor_count: realtimeData.visitor_count });
-          } else if (prev.occupied && !realtimeData.occupied) {
+            setLoggedOccupancy(true);
+          } else if (loggedOccupancy && !realtimeData.occupied) {
             console.log('📍 [Room Exit] Someone left');
             logActivity('room_exit', 'Pengunjung keluar dari toilet', { visitor_count: realtimeData.visitor_count });
+            setLoggedOccupancy(false);
           }
         }
         setPreviousOccupied(realtimeData.occupied);
@@ -224,6 +227,7 @@ export default function Dashboard() {
     metadata?: any;
     created_at: string;
   }>>([]);
+  const [logFilter, setLogFilter] = useState<'all' | 'entry_exit' | 'alerts' | 'sanitize'>('all');
 
   // Update traffic history when visitor count CHANGES (new guest)
   useEffect(() => {
@@ -906,13 +910,47 @@ export default function Dashboard() {
                 </div>
               </div>
 
+              {/* Filter Buttons */}
+              <div className="flex gap-2 pb-3 mb-3 border-b border-[#132a22]/5 overflow-x-auto">
+                {[
+                  { key: 'all', label: 'Semua', icon: 'database' },
+                  { key: 'entry_exit', label: 'Masuk/Keluar', icon: 'directions_walk' },
+                  { key: 'alerts', label: 'Alert', icon: 'warning' },
+                  { key: 'sanitize', label: 'Sanitasi', icon: 'cleaning_services' },
+                ].map((filter) => (
+                  <button
+                    key={filter.key}
+                    onClick={() => setLogFilter(filter.key as typeof logFilter)}
+                    className={`px-3 py-1.5 rounded-lg text-xs font-semibold whitespace-nowrap transition-all ${
+                      logFilter === filter.key
+                        ? 'bg-[#132a22] text-white'
+                        : 'bg-[#f2f7f4] text-[#4a5d54] hover:bg-[#e2efe7]'
+                    }`}
+                  >
+                    <span className="inline-flex items-center gap-1">
+                      <span className="material-symbols-outlined text-[14px]">{filter.icon}</span>
+                      {filter.label}
+                    </span>
+                  </button>
+                ))}
+              </div>
+
               <div className="flex flex-col space-y-2 max-h-80 overflow-y-auto">
                 {activityLog.length === 0 ? (
                   <div className="flex items-center justify-center py-8 text-[#8a9e94]">
                     <p className="text-xs">Belum ada activity log</p>
                   </div>
                 ) : (
-                  activityLog.map((log) => {
+                  activityLog
+                    .filter(log => {
+                      // ✅ Filter logic
+                      if (logFilter === 'all') return true;
+                      if (logFilter === 'entry_exit') return ['room_enter', 'room_exit'].includes(log.event_type);
+                      if (logFilter === 'alerts') return ['alert_triggered', 'alert_dismissed'].includes(log.event_type);
+                      if (logFilter === 'sanitize') return ['sanitize_marked'].includes(log.event_type);
+                      return false;
+                    })
+                    .map((log) => {
                     const eventIcons: Record<string, { icon: string; color: string; bg: string }> = {
                       'room_enter': { icon: 'login', color: '#0284c7', bg: 'sky-50' },
                       'room_exit': { icon: 'logout', color: '#8b5cf6', bg: 'purple-50' },
