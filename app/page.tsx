@@ -757,7 +757,9 @@ export default function Dashboard() {
                       <span style={{ fontFamily: 'Outfit, sans-serif' }} className="text-4xl font-extrabold text-[#0F1F19]">
                         {cleanlinessScore}<span className="text-xl font-medium text-[#8a9e94]">%</span>
                       </span>
-                      <span className="text-[11px] font-bold text-[#006948] uppercase tracking-wider mt-0.5">Kondisi Prima</span>
+                      <span className="text-[11px] font-bold text-[#006948] uppercase tracking-wider mt-0.5">
+                        {cleanlinessScore >= 80 ? 'Sangat Bersih' : cleanlinessScore >= 60 ? 'Bersih' : 'Perlu Dibersihkan'}
+                      </span>
                     </div>
                   </div>
                 </div>
@@ -766,23 +768,23 @@ export default function Dashboard() {
                   <div className="flex items-center justify-between">
                     <span className="text-[#4a5d54] flex items-center gap-2">
                       <span className="w-1.5 h-1.5 rounded-full bg-[#006948]"></span>
-                      Beban Kumulatif
+                      Kualitas Gas
                     </span>
-                    <span className="font-bold text-[#0F1F19]">40% Beban</span>
+                    <span className="font-bold text-[#0F1F19]">{Math.round(Math.max(100 - (sensorData.ammoniaPPM * 2), 0))}% Optimal</span>
                   </div>
                   <div className="flex items-center justify-between">
                     <span className="text-[#4a5d54] flex items-center gap-2">
                       <span className="w-1.5 h-1.5 rounded-full bg-[#0284c7]"></span>
-                      Sanitasi Terakhir
+                      Kelembaban Udara
                     </span>
-                    <span className="font-bold text-[#0F1F19]">{isSanitized ? 'Baru saja' : '35 menit lalu'}</span>
+                    <span className="font-bold text-[#0F1F19]">{Math.round(Math.max(100 - (Math.abs(sensorData.humidity - 50) * 1.5), 0))}% Higienis</span>
                   </div>
                   <div className="flex items-center justify-between">
                     <span className="text-[#4a5d54] flex items-center gap-2">
                       <span className="w-1.5 h-1.5 rounded-full bg-emerald-500"></span>
-                      Netralisir Bau
+                      Ammonia Level
                     </span>
-                    <span className="font-bold text-[#006948]">Terkendali ({sensorData.ammoniaPPM} PPM)</span>
+                    <span className="font-bold text-[#006948]">{sensorData.ammoniaPPM} PPM</span>
                   </div>
                 </div>
               </div>
