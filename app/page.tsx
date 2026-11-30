@@ -843,7 +843,9 @@ export default function Dashboard() {
                     <p className="text-xs text-[#8a9e94]">Pantau kadar amonia dan gas berbahaya</p>
                   </div>
                 </div>
-                <span className="px-3 py-1 rounded-full bg-[#ECFDF5] text-[#006948] border border-emerald-200/60 text-xs font-semibold">Udara Segar</span>
+                <span className="px-3 py-1 rounded-full bg-[#ECFDF5] text-[#006948] border border-emerald-200/60 text-xs font-semibold">
+                  {sensorData.ammoniaPPM < 20 ? 'Udara Segar' : sensorData.ammoniaPPM < 50 ? 'Hati-hati' : 'Berbahaya'}
+                </span>
               </div>
 
               <div className="mb-6 flex items-baseline justify-between">
@@ -852,19 +854,24 @@ export default function Dashboard() {
                     <span style={{ fontFamily: 'Outfit, sans-serif' }} className="text-4xl font-extrabold text-[#0F1F19]">{sensorData.ammoniaPPM}</span>
                     <span className="text-sm font-semibold text-[#8a9e94]">PPM (Parts Per Million)</span>
                   </div>
-                  <p className="text-xs text-[#8a9e94]">Ambang batas kenyamanan &lt; 50 PPM</p>
+                  <p className="text-xs text-[#8a9e94]">Ambang batas kenyamanan &lt; {sensorData.ammoniaPPM < 50 ? '50' : '20'} PPM</p>
                 </div>
                 <div className="flex items-center gap-1.5 px-3 py-1.5 rounded-xl bg-[#f2f7f4] text-[#006948] border border-[#132a22]/5 text-xs font-semibold">
-                  <span className="material-symbols-outlined text-[16px]">verified</span>
-                  <span>Bebas Bau Amonia Tajam</span>
+                  <span className="material-symbols-outlined text-[16px]">
+                    {sensorData.ammoniaPPM < 20 ? 'verified' : sensorData.ammoniaPPM < 50 ? 'warning' : 'error'}
+                  </span>
+                  <span>
+                    {sensorData.ammoniaPPM < 20 ? 'Bebas Bau Amonia' : sensorData.ammoniaPPM < 50 ? 'Mulai Terbau' : 'Berbau Kuat'}
+                  </span>
                 </div>
               </div>
 
               <div className="flex flex-col gap-2 mb-7">
                 <div className="flex justify-between text-[11px] text-[#8a9e94] font-medium">
-                  <span>0 PPM (Murni)</span>
-                  <span className="text-[#92400E] font-semibold">50 PPM (Ambang Batas)</span>
-                  <span className="text-rose-600 font-semibold">100+ PPM (Kritis)</span>
+                  <span>0 PPM</span>
+                  <span className="text-[#92400E] font-semibold">20 PPM</span>
+                  <span className="text-[#f97316] font-semibold">50 PPM</span>
+                  <span className="text-rose-600 font-semibold">100+ PPM</span>
                 </div>
                 <div className="relative w-full h-3 bg-[#132a22]/5 rounded-full overflow-hidden p-0.5">
                   <div className="absolute inset-y-0 left-0 w-[50%] bg-gradient-to-r from-emerald-300 to-teal-400 rounded-l-full" />
@@ -896,8 +903,16 @@ export default function Dashboard() {
                     <span className="material-symbols-outlined text-[18px] text-[#006948]">monitoring</span>
                     <span className="text-xs font-bold text-[#4a5d54]">Status</span>
                   </div>
-                  <p className="text-sm font-semibold text-emerald-700">Normal</p>
-                  <p className="text-[10px] text-[#8a9e94] mt-1">Di bawah ambang batas</p>
+                  <p className={`text-sm font-semibold ${
+                    sensorData.ammoniaPPM < 20 ? 'text-emerald-700' : 
+                    sensorData.ammoniaPPM < 50 ? 'text-amber-700' : 
+                    'text-rose-700'
+                  }`}>
+                    {sensorData.ammoniaPPM < 20 ? 'Sangat Baik' : sensorData.ammoniaPPM < 50 ? 'Sedang' : 'Buruk'}
+                  </p>
+                  <p className="text-[10px] text-[#8a9e94] mt-1">
+                    {sensorData.ammoniaPPM < 20 ? 'Kualitas gas optimal' : sensorData.ammoniaPPM < 50 ? 'Mulai terganggu' : 'Perlu ventilasi'}
+                  </p>
                 </div>
 
                 <div className="p-4 rounded-2xl bg-gradient-to-br from-[#f2f7f4] to-white border border-[#132a22]/10">
