@@ -358,11 +358,11 @@ export default function Dashboard() {
           </div>
 
           <div className="px-3.5 pt-6">
-            <span className="px-3 text-[10px] font-bold uppercase tracking-widest text-[#8a9e94]">Navigasi Utama</span>
+            <span className="px-3 text-[10px] font-bold uppercase tracking-widest text-[#8a9e94]">Menu</span>
             <nav className="mt-3 flex flex-col gap-1.5">
               <a href="#" className="flex items-center gap-3 px-4 py-3 rounded-2xl bg-[#132a22] text-white font-medium text-xs shadow-[0_10px_28px_-4px_rgba(0,105,72,0.28)]">
                 <span className="material-symbols-outlined text-[20px] text-[#85f8c4]">dashboard</span>
-                <span style={{ fontFamily: 'Outfit, sans-serif' }} className="tracking-wide">Ringkasan Sistem</span>
+                <span style={{ fontFamily: 'Outfit, sans-serif' }} className="tracking-wide">Dashboard</span>
               </a>
             </nav>
           </div>
@@ -372,12 +372,12 @@ export default function Dashboard() {
               <div className="flex items-center justify-between text-[11px] font-medium text-[#132a22]">
                 <span className="flex items-center gap-1.5 font-bold" style={{ fontFamily: 'Outfit, sans-serif' }}>
                   <span className="w-2 h-2 rounded-full bg-emerald-500 breathing-dot"></span>
-                  ESP32 Cubicle 01
+                  ESP32 Toilet Unit
                 </span>
                 <span className="text-[10px] bg-white/80 border border-[#132a22]/10 px-2 py-0.5 rounded-full font-bold">2.4 GHz</span>
               </div>
               <div className="text-[11px] text-[#8a9e94] leading-relaxed">
-                Sensor optik, DHT22 & MQ-135 aktif tanpa latency terdeteksi.
+                Semua sensor aktif dan bekerja optimal tanpa gangguan.
               </div>
             </div>
           </div>
@@ -389,8 +389,8 @@ export default function Dashboard() {
               <span className="material-symbols-outlined text-[20px]">engineering</span>
             </div>
             <div className="flex flex-col">
-              <span style={{ fontFamily: 'Outfit, sans-serif' }} className="text-xs font-semibold text-[#0F1F19]">Nolok</span>
-              <span className="text-[10px] font-medium text-[#8a9e94]">Teknisi Fasilitas</span>
+              <span style={{ fontFamily: 'Outfit, sans-serif' }} className="text-xs font-semibold text-[#0F1F19]">Admin</span>
+              <span className="text-[10px] font-medium text-[#8a9e94]">Petugas Fasilitas</span>
             </div>
           </div>
           <button className="w-8 h-8 rounded-xl flex items-center justify-center text-[#8a9e94] hover:text-[#0F1F19] hover:bg-[#f2f7f4]">
@@ -405,8 +405,8 @@ export default function Dashboard() {
         <header className="w-full h-16 rounded-[28px] bg-white/70 backdrop-blur-xl border border-white/90 shadow-[0_8px_30px_-4px_rgba(19,42,34,0.03)] px-6 flex items-center justify-between mb-8">
           <div className="flex items-center gap-4">
             <div className="flex items-baseline gap-3">
-              <span style={{ fontFamily: 'Outfit, sans-serif' }} className="text-lg font-semibold tracking-tight text-[#0F1F19]">Zona Fasilitas Barat</span>
-              <span className="text-xs text-[#8a9e94]">• Gedung Utama Lantai 2</span>
+              <span style={{ fontFamily: 'Outfit, sans-serif' }} className="text-lg font-semibold tracking-tight text-[#0F1F19]">Toilet Umum</span>
+              <span className="text-xs text-[#8a9e94]">• Area A</span>
             </div>
             <div className="flex items-center gap-1.5 px-3 py-1 rounded-full bg-[#f2f7f4] border border-[#132a22]/5 text-[11px] font-medium text-[#006948]">
               <span className="w-1.5 h-1.5 rounded-full bg-[#006948] breathing-dot"></span>
@@ -438,10 +438,10 @@ export default function Dashboard() {
               </div>
               <div>
                 <div className="flex items-center gap-2.5">
-                  <h1 style={{ fontFamily: 'Outfit, sans-serif' }} className="text-2xl font-bold tracking-tight text-[#0F1F19]">Cubicle 01 — Ruang Sensorik</h1>
+                  <h1 style={{ fontFamily: 'Outfit, sans-serif' }} className="text-2xl font-bold tracking-tight text-[#0F1F19]">Toilet Umum — Monitoring Realtime</h1>
                   <span className="px-3 py-0.5 rounded-full bg-[#ECFDF5] text-[#006948] border border-emerald-500/20 text-[11px] font-semibold">Aktif • Telemetri Stabil</span>
                 </div>
-                <p className="text-xs text-[#8a9e94] mt-1">Integrasi presisi mikroprosesor ESP32 dengan sensor MQ-135 Gas & DHT22 Ambient</p>
+                <p className="text-xs text-[#8a9e94] mt-1">Sistem monitoring IoT dengan sensor MQ-135 untuk kualitas udara & DHT22 untuk suhu & kelembaban</p>
               </div>
             </div>
             <div className="flex items-center gap-3">
@@ -821,8 +821,8 @@ export default function Dashboard() {
                     <span className="material-symbols-outlined text-[22px]">air</span>
                   </div>
                   <div>
-                    <h3 style={{ fontFamily: 'Outfit, sans-serif' }} className="text-base font-bold text-[#0F1F19]">Kadar Kualitas Udara (MQ-135)</h3>
-                    <p className="text-xs text-[#8a9e94]">Deteksi senyawa Amonia (NH₃), Sulfida, dan Asap</p>
+                    <h3 style={{ fontFamily: 'Outfit, sans-serif' }} className="text-base font-bold text-[#0F1F19]">Kualitas Udara (Ammonia PPM)</h3>
+                    <p className="text-xs text-[#8a9e94]">Pantau kadar amonia dan gas berbahaya</p>
                   </div>
                 </div>
                 <span className="px-3 py-1 rounded-full bg-[#ECFDF5] text-[#006948] border border-emerald-200/60 text-xs font-semibold">Udara Segar</span>
