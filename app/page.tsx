@@ -425,7 +425,7 @@ export default function Dashboard() {
           <div className="flex items-center gap-3">
             <div className="flex items-center gap-2 px-3.5 py-1.5 rounded-full bg-emerald-500/10 border border-emerald-500/20 text-xs font-semibold text-[#006948]">
               <span className="w-2 h-2 rounded-full bg-emerald-500 breathing-dot"></span>
-              <span>Node Online</span>
+              <span>{loading ? 'Menghubungkan...' : error ? 'Offline' : 'Online'}</span>
             </div>
             <div className="flex items-center gap-1.5 px-3.5 py-1.5 rounded-full bg-black/[0.02] border border-black/[0.04] text-xs font-medium text-[#4a5d54]">
               <span className="material-symbols-outlined text-[15px]">schedule</span>
@@ -920,7 +920,7 @@ export default function Dashboard() {
                     <span className="material-symbols-outlined text-[18px] text-[#006948]">schedule</span>
                     <span className="text-xs font-bold text-[#4a5d54]">Update Rate</span>
                   </div>
-                  <p className="text-sm font-semibold text-[#0F1F19]">5 Detik</p>
+                  <p className="text-sm font-semibold text-[#0F1F19]">~5 Detik</p>
                   <p className="text-[10px] text-[#8a9e94] mt-1">Real-time monitoring</p>
                 </div>
 
@@ -929,8 +929,8 @@ export default function Dashboard() {
                     <span className="material-symbols-outlined text-[18px] text-[#006948]">air</span>
                     <span className="text-xs font-bold text-[#4a5d54]">Deteksi</span>
                   </div>
-                  <p className="text-sm font-semibold text-[#0F1F19]">NH₃, CO₂</p>
-                  <p className="text-[10px] text-[#8a9e94] mt-1">Sulfida & asap</p>
+                  <p className="text-sm font-semibold text-[#0F1F19]">NH₃, CO₂, Sulfida</p>
+                  <p className="text-[10px] text-[#8a9e94] mt-1">Gas berbahaya & bau</p>
                 </div>
               </div>
             </div>
