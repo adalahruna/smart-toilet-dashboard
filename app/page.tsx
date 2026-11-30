@@ -849,10 +849,9 @@ export default function Dashboard() {
                   <span className="text-rose-600 font-semibold">100+ PPM (Kritis)</span>
                 </div>
                 <div className="relative w-full h-3 bg-[#132a22]/5 rounded-full overflow-hidden p-0.5">
-                  <div className="absolute inset-y-0 left-0 w-[45%] bg-gradient-to-r from-emerald-300 to-teal-400 rounded-l-full" />
-                  <div className="absolute inset-y-0 left-[45%] w-[35%] bg-amber-300 opacity-90" />
-                  <div className="absolute inset-y-0 left-[80%] w-[20%] bg-rose-400 opacity-90 rounded-r-full" />
-                  <div className="absolute top-0 bottom-0 w-2.5 bg-[#0F1F19] rounded-full shadow-md" style={{ left: '18%', transform: 'translateX(-50%)' }} />
+                  <div className="absolute inset-y-0 left-0 w-[50%] bg-gradient-to-r from-emerald-300 to-teal-400 rounded-l-full" />
+                  <div className="absolute inset-y-0 left-[50%] w-[50%] bg-gradient-to-r from-amber-300 via-orange-400 to-rose-400 opacity-90 rounded-r-full" />
+                  <div className="absolute top-0 bottom-0 w-2.5 bg-[#0F1F19] rounded-full shadow-md" style={{ left: '50%', transform: 'translateX(-50%)' }} />
                 </div>
               </div>
 
