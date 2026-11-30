@@ -548,9 +548,15 @@ export default function Dashboard() {
               </div>
               <div className="pt-2 border-t border-[#132a22]/5 flex items-center justify-between">
                 <svg className="w-24 h-5 text-[#006948]" fill="none" viewBox="0 0 96 20">
-                  <path d="M2 14 C16 10, 24 16, 38 13 C52 10, 62 6, 74 9 C84 11, 90 5, 94 7" stroke="currentColor" strokeLinecap="round" strokeWidth="2.2" />
+                  {/* Simple line chart: position based on current temp (20-35°C range) */}
+                  <path 
+                    d={`M2 ${Math.max(2, Math.min(18, 18 - (sensorData.temperature - 20) * 1.5))} C16 ${Math.max(2, Math.min(18, 18 - (sensorData.temperature - 20) * 1.5))}, 24 ${Math.max(2, Math.min(18, 15 - (sensorData.temperature - 20)))}, 38 ${Math.max(2, Math.min(18, 16 - (sensorData.temperature - 20) * 0.8))} C52 ${Math.max(2, Math.min(18, 15 - (sensorData.temperature - 20) * 0.5))}, 62 ${Math.max(2, Math.min(18, 14 - (sensorData.temperature - 20)))}, 74 ${Math.max(2, Math.min(18, 15 - (sensorData.temperature - 20) * 0.3))} C84 ${Math.max(2, Math.min(18, 14 - (sensorData.temperature - 20)))}, 90 ${Math.max(2, Math.min(18, 16 - (sensorData.temperature - 20) * 1.2))}, 94 ${Math.max(2, Math.min(18, 15 - (sensorData.temperature - 20) * 0.5))}`}
+                    stroke="currentColor" 
+                    strokeLinecap="round" 
+                    strokeWidth="2.2" 
+                  />
                 </svg>
-                <span className="text-xs text-[#8a9e94]">23° - 26°</span>
+                <span className="text-xs text-[#8a9e94]">{Math.max(20, sensorData.temperature - 2)}° - {Math.min(35, sensorData.temperature + 2)}°</span>
               </div>
             </div>
 
@@ -570,9 +576,30 @@ export default function Dashboard() {
               </div>
               <div className="pt-2 border-t border-[#132a22]/5 flex items-center justify-between gap-3">
                 <div className="w-full bg-slate-100 h-2 rounded-full overflow-hidden">
-                  <div className="bg-gradient-to-r from-teal-400 to-[#006948] h-full rounded-full" style={{ width: `${sensorData.humidity}%` }} />
+                  <div 
+                    className={`h-full rounded-full transition-all duration-500 ${
+                      sensorData.humidity >= 40 && sensorData.humidity <= 60
+                        ? 'bg-gradient-to-r from-teal-400 to-[#006948]'
+                        : sensorData.humidity > 60
+                          ? 'bg-gradient-to-r from-orange-400 to-orange-500'
+                          : 'bg-gradient-to-r from-blue-400 to-blue-500'
+                    }`}
+                    style={{ width: `${Math.min(sensorData.humidity, 100)}%` }} 
+                  />
                 </div>
-                <span className="text-xs font-bold text-teal-800 shrink-0">Optimal</span>
+                <span className={`text-xs font-bold shrink-0 ${
+                  sensorData.humidity >= 40 && sensorData.humidity <= 60
+                    ? 'text-teal-800'
+                    : sensorData.humidity > 60
+                      ? 'text-orange-800'
+                      : 'text-blue-800'
+                }`}>
+                  {sensorData.humidity >= 40 && sensorData.humidity <= 60
+                    ? 'Optimal'
+                    : sensorData.humidity > 60
+                      ? 'Tinggi'
+                      : 'Rendah'}
+                </span>
               </div>
             </div>
 
