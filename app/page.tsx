@@ -77,9 +77,18 @@ export default function Dashboard() {
       const humidity = realtimeData.humidity || 60;
       
       const gasScore = Math.max(100 - (ammoniaPPM * 2), 0);
-      const optimalHumidity = 50;
-      const humidityDeviation = Math.abs(humidity - optimalHumidity);
-      const humidityScore = Math.max(100 - (humidityDeviation * 1.5), 0);
+      
+      // Humidity score: 40-60% = 100%, outside this range gets penalty
+      let humidityScore;
+      if (humidity >= 40 && humidity <= 60) {
+        humidityScore = 100; // Perfect range
+      } else if (humidity > 60 && humidity <= 70) {
+        humidityScore = Math.max(100 - ((humidity - 60) * 2), 0); // Penalty 2% per 1% above 60
+      } else if (humidity < 40 && humidity >= 30) {
+        humidityScore = Math.max(100 - ((40 - humidity) * 2), 0); // Penalty 2% per 1% below 40
+      } else {
+        humidityScore = Math.max(100 - (Math.abs(humidity - 50) * 3), 0); // Heavy penalty for extreme values
+      }
       
       const weightedScore = (gasScore * 0.6) + (humidityScore * 0.4);
       const finalScore = Math.round(Math.max(Math.min(weightedScore, 100), 0));
@@ -777,7 +786,14 @@ export default function Dashboard() {
                       <span className="w-1.5 h-1.5 rounded-full bg-[#0284c7]"></span>
                       Kelembaban Udara
                     </span>
-                    <span className="font-bold text-[#0F1F19]">{Math.round(Math.max(100 - (Math.abs(sensorData.humidity - 50) * 1.5), 0))}% Higienis</span>
+                    <span className="font-bold text-[#0F1F19]">
+                      {sensorData.humidity >= 40 && sensorData.humidity <= 60 
+                        ? '100% Optimal' 
+                        : sensorData.humidity > 60 
+                          ? `${Math.round(Math.max(100 - ((sensorData.humidity - 60) * 2), 0))}% Tinggi`
+                          : `${Math.round(Math.max(100 - ((40 - sensorData.humidity) * 2), 0))}% Rendah`
+                      }
+                    </span>
                   </div>
                   <div className="flex items-center justify-between">
                     <span className="text-[#4a5d54] flex items-center gap-2">
